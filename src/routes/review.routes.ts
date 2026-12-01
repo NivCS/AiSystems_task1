@@ -23,7 +23,7 @@ export const reviewRouter = Router();
  *       404: { $ref: '#/components/responses/NotFound' }
  *   patch:
  *     tags: [Reviews]
- *     summary: Edit a review (its author or an admin)
+ *     summary: Edit a review (its author only)
  *     security: [{ bearerAuth: [] }]
  *     parameters: [{ $ref: '#/components/parameters/id' }]
  *     requestBody:

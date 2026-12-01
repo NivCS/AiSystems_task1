@@ -110,12 +110,20 @@ describe('/api/reviews/:id', () => {
     await request(app).get(`/api/reviews/${MISSING_ID}`).expect(404);
   });
 
-  it.each(['author', 'admin'])('PATCH works for the %s and recomputes the rating', async (who) => {
+  it('PATCH works for the author and recomputes the rating', async () => {
     const { movie, author, url } = await setup();
-    const { auth } = who === 'author' ? author : await createUser('admin');
-    const res = await request(app).patch(url).set('Authorization', auth).send({ rating: 10 }).expect(200);
+    const res = await request(app).patch(url).set('Authorization', author.auth).send({ rating: 10 }).expect(200);
     expect(res.body).toMatchObject({ rating: 10, text: 'Good', user: { id: author.id } });
     expect(await stats(movie.id)).toMatchObject({ averageRating: 10, reviewCount: 1 });
+  });
+
+  it("PATCH is forbidden for an admin who isn't the author", async () => {
+    const { movie, url } = await setup();
+    const { auth } = await createUser('admin');
+    const res = await request(app).patch(url).set('Authorization', auth).send({ rating: 10, text: 'Edited' }).expect(403);
+    expect(res.body).toEqual(errorBody('FORBIDDEN'));
+    expect(await Review.findOne()).toMatchObject({ rating: 4, text: 'Good' });
+    expect(await stats(movie.id)).toMatchObject({ averageRating: 4, reviewCount: 1 });
   });
 
   it.each(['author', 'admin'])('DELETE works for the %s and drops the stats document', async (who) => {

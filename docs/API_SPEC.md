@@ -57,11 +57,12 @@ Two roles: `user` (default on registration) and `admin`.
 | Create / edit / delete a movie | | | yes |
 | Create / rename / delete a genre | | | yes |
 | Create a review | | yes (one per movie) | yes (one per movie) |
-| Edit / delete a review | | only if author | any (moderation) |
+| Edit a review | | only if author | only if author |
+| Delete a review | | only if author | any (moderation) |
 | View own profile | | yes | yes |
 | List users, change role, delete user | | | yes |
 
-Rationale: reading is public, like any review site. The movie catalog is curated, so only admins manage it; regular users contribute only reviews. Writing a review requires identity, so we can store its author and enforce one review per user per movie. An admin is a user with extra rights, so admins can also review. Admins moderate reviews. `createdBy` on a movie records which admin added it, for auditing; it doesn't grant any permissions.
+Rationale: reading is public, like any review site. The movie catalog is curated, so only admins manage it; regular users contribute only reviews. Writing a review requires identity, so we can store its author and enforce one review per user per movie. An admin is a user with extra rights, so admins can also review. Admins moderate reviews by deleting them, but they can't edit them: a review must stay in its author's own words, so an admin can't put words in someone's mouth or change their rating. `createdBy` on a movie records which admin added it, for auditing; it doesn't grant any permissions.
 
 **Admin bootstrap:** no endpoint can create the first admin. A seed script (`npm run seed:admin`) promotes or creates the user named by `ADMIN_EMAIL` / `ADMIN_PASSWORD` env vars. After that, admins promote others via the API. A fresh database also needs `npm run seed:genres` before any movie can be created.
 
@@ -287,9 +288,9 @@ Any logged-in user, admins included. `201` → review, with a `Location` header;
 
 `200` → review. Errors: 400, 404.
 
-#### `PATCH /api/reviews/:id` 🔑 author or 👑
+#### `PATCH /api/reviews/:id` 🔑 author only
 
-Body: `rating` and/or `text`. `200` → updated review; rating recomputed. Errors: 400, 401, 403, 404.
+Body: `rating` and/or `text`. `200` → updated review; rating recomputed. Errors: 400, 401, 403 (not the author, admins included), 404.
 
 #### `DELETE /api/reviews/:id` 🔑 author or 👑
 

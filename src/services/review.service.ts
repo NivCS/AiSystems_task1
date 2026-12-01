@@ -15,12 +15,19 @@ async function assertMovieExists(movieId: string): Promise<void> {
   if (!(await Movie.exists({ _id: movieId }))) throw new NotFoundError('Movie');
 }
 
-/** Loads a review that the actor may change: their own, or any review for an admin. */
-async function getEditable(id: string, actor: Actor) {
+/**
+ * Loads a review the actor may change. Only its author may edit it; an admin may also
+ * delete it (moderation), but never rewrite someone else's words or rating.
+ */
+async function getChangeable(id: string, actor: Actor, action: 'edit' | 'delete') {
   const review = await Review.findById(id);
   if (!review) throw new NotFoundError('Review');
-  if (actor.role !== 'admin' && String(review.user) !== actor.id) {
-    throw new ForbiddenError('Only the author or an admin can change this review');
+  const isAuthor = String(review.user) === actor.id;
+  if (action === 'edit' && !isAuthor) {
+    throw new ForbiddenError('Only the author can edit this review');
+  }
+  if (action === 'delete' && !isAuthor && actor.role !== 'admin') {
+    throw new ForbiddenError('Only the author or an admin can delete this review');
   }
   return review;
 }
@@ -50,7 +57,7 @@ export async function getById(id: string) {
 }
 
 export async function update(id: string, actor: Actor, input: UpdateReviewInput) {
-  const review = await getEditable(id, actor);
+  const review = await getChangeable(id, actor, 'edit');
   review.set(input);
   await review.save();
   await ratingService.recompute(review.movie);
@@ -58,7 +65,7 @@ export async function update(id: string, actor: Actor, input: UpdateReviewInput)
 }
 
 export async function remove(id: string, actor: Actor): Promise<void> {
-  const review = await getEditable(id, actor);
+  const review = await getChangeable(id, actor, 'delete');
   await review.deleteOne();
   await ratingService.recompute(review.movie);
 }

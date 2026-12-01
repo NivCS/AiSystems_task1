@@ -10,10 +10,36 @@ jest.mock('../../../src/models', () => ({
 jest.mock('../../../src/services/rating.service');
 
 const findById = Review.findById as jest.Mock;
-const makeReview = () => ({ user: 'author', movie: 'movie1', deleteOne: jest.fn() });
+const makeReview = () => ({
+  user: 'author',
+  movie: 'movie1',
+  deleteOne: jest.fn(),
+  set: jest.fn(),
+  save: jest.fn(),
+  populate: jest.fn(),
+});
 const actor = (id: string, role: 'user' | 'admin') => ({ id, role });
 
-describe('review authorship', () => {
+describe('review editing', () => {
+  it.each([actor('other', 'user'), actor('other', 'admin')])('forbids %j and changes nothing', async (who) => {
+    const review = makeReview();
+    findById.mockResolvedValue(review);
+    await expect(reviewService.update('r', who, { rating: 1 })).rejects.toThrow(ForbiddenError);
+    expect(review.set).not.toHaveBeenCalled();
+    expect(review.save).not.toHaveBeenCalled();
+    expect(ratingService.recompute).not.toHaveBeenCalled();
+  });
+
+  it('allows the author and recomputes', async () => {
+    const review = makeReview();
+    findById.mockResolvedValue(review);
+    await reviewService.update('r', actor('author', 'user'), { rating: 1 });
+    expect(review.save).toHaveBeenCalled();
+    expect(ratingService.recompute).toHaveBeenCalledWith('movie1');
+  });
+});
+
+describe('review deletion', () => {
   it('forbids a non-author and changes nothing', async () => {
     const review = makeReview();
     findById.mockResolvedValue(review);
