@@ -28,7 +28,11 @@ College assignment: a Movie Reviews REST API.
 
 ## Open design decisions
 
-The brief leaves many details open on purpose and expects reasoned choices; filling the gaps sensibly is part of the assignment. It names two examples: which operations require authentication, and whether the ID of the user who created a movie is stored with it. None of these decisions has been made yet. Record each one here once it is settled.
+The brief leaves many details open on purpose and expects reasoned choices; filling the gaps sensibly is part of the assignment. It names two examples: which operations require authentication, and whether the ID of the user who created a movie is stored with it. The proposed decisions (roles, permissions, data model, endpoints, error format, rating calculation) are in `docs/API_SPEC.md`; keep that file as the single record and update it before changing behavior. Significant architectural decisions also get an ADR in `docs/adr/`, numbered `NNNN-short-title.md` (e.g. `0001-movie-rating-stats-collection.md`).
+
+## Database
+
+MongoDB Atlas, database `MoviewReviews`. The connection string lives only in `.env` (gitignored); `.env.example` shows the variables. Tests must use `mongodb-memory-server`, never the Atlas DB.
 
 ## Submission
 
