@@ -13,11 +13,11 @@ Status: draft v1. Source of requirements: `info.txt`. This document records the 
 | Timestamps | `createdAt`, `updatedAt` as ISO-8601 strings on every resource |
 | Partial update | `PATCH` with only the fields being changed |
 | Docs | Swagger UI at `GET /api-docs`, raw OpenAPI JSON at `GET /api-docs.json` |
-| Health | `GET /api/health` returns `200 { "status": "ok", "db": "connected" }` |
+| Health | `GET /api/health` returns `200 { "status": "ok", "db": "connected" }`, or `503 { "status": "error", "db": "disconnected" }` |
 
 ### Pagination
 
-See [ADR-0002](adr/0002-pagination.md). The three endpoints whose results can grow are paginated: `GET /api/movies`, `GET /api/movies/:movieId/reviews`, and `GET /api/users`. They accept `page` (default 1, min 1) and `limit` (default 20, min 1, max 100). Out-of-range values return 400; they are not clamped. Responses use this envelope:
+See [ADR-0002](adr/0002-pagination.md). The three endpoints whose results can grow are paginated: `GET /api/movies`, `GET /api/movies/:movieId/reviews`, and `GET /api/users`. They accept `page` (default 1, min 1, max 1,000,000) and `limit` (default 20, min 1, max 100). Out-of-range values return 400; they are not clamped. Responses use this envelope:
 
 ```json
 { "data": [ ... ], "page": 1, "limit": 20, "total": 57 }
@@ -73,7 +73,7 @@ Rationale: reading is public, like any review site. The movie catalog is curated
 |---|---|---|
 | `username` | string | required, 3-30 chars, `[a-zA-Z0-9_]`, unique (case-insensitive) |
 | `email` | string | required, valid email, stored lowercase, unique |
-| `passwordHash` | string | bcrypt hash; the plain password must be 8-72 chars with at least one letter and one digit |
+| `passwordHash` | string | bcrypt hash; the plain password must be 8-72 chars (and at most 72 UTF-8 bytes, bcrypt's limit) with at least one letter and one digit |
 | `role` | `"user" \| "admin"` | default `"user"` |
 
 ### Movie (`movies`)
@@ -327,6 +327,8 @@ tests/
 
 Services throw `AppError` subclasses; controllers never build error responses themselves. The single `errorHandler` also translates Mongoose `CastError` → 400, `ValidationError` → 400, and duplicate-key `11000` → 409.
 
+Requests are checked in this order: authentication (401), role (403), validation (400), existence (404).
+
 ## 6. Configuration
 
 | Variable | Required | Example / default |
@@ -347,4 +349,4 @@ The app refuses to start if a required variable is missing.
 - Unit: validation schemas, auth/role middleware, services (review authorship, rating math, cascades) with models mocked.
 - Integration: services + models. Covers unique indexes; `movieratings` matching the reviews after each create, update, and delete; the document being removed when the last review goes; a missing document reading as `null` / `0`; and cascades removing reviews and stats.
 - API: every endpoint's success path plus each listed error code, including every 401/403 case in the section 2 table (e.g. a regular user gets 403 on `POST`, `PATCH`, and `DELETE /api/movies`). Pagination tests: the default page size; `limit=101` and `page=0` return 400; a page past the end is empty with the correct `total`; `total` is the same on every page. Title lookup tests: case-insensitive exact match; no partial matches; several movies with the same title, newest first; `[]` when nothing matches; a URL-encoded title with spaces; 400 for a blank or over-long title. Genre tests: CRUD with admin vs user vs anonymous permissions; a duplicate name in any case → 409; deleting a genre in use → 409; a movie with an unknown genre name → 400; a rename shows up in movie responses; `?genre=` filtering, including an unknown name giving an empty page.
-- Commands (once scaffolded): `npm test`, `npm run test:unit`, `npm run test:integration`, `npm run test:api`, `npm run test:coverage`.
+- Commands: `npm test`, `npm run test:unit`, `npm run test:integration`, `npm run test:api`, `npm run test:coverage`.

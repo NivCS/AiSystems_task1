@@ -5,7 +5,7 @@ let mongo: MongoMemoryServer | undefined;
 
 /** Starts an in-memory MongoDB and builds every registered model's indexes. Never touches Atlas. */
 export async function connectTestDb(): Promise<void> {
-  mongo = await MongoMemoryServer.create();
+  mongo = await MongoMemoryServer.create({ instance: { launchTimeout: 60_000 } });
   await mongoose.connect(mongo.getUri());
   await Promise.all(Object.values(mongoose.models).map((model) => model.syncIndexes()));
 }

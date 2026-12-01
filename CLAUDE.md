@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-In progress. Built so far: the Mongoose models in `src/models/` (`Genre`, `User`, `Movie`, `Review`, `MovieRating`) with unit and integration tests. Not built yet: Express app, routes, services, auth, Swagger. Requirements source of truth: `info.txt` (Hebrew); design: `docs/API_SPEC.md`.
+Every endpoint in `docs/API_SPEC.md` is implemented, with unit, integration and API tests, JWT auth, Swagger and seed scripts. Requirements source of truth: `info.txt` (Hebrew); design: `docs/API_SPEC.md`.
 
 The development machine runs Node v24. `engines` says `>=18.12`, so check that new dependencies support it.
 
@@ -13,10 +13,19 @@ The development machine runs Node v24. `engines` says `>=18.12`, so check that n
 - `npm test`: all tests (Jest + ts-jest)
 - `npm run test:unit` / `test:integration` / `test:api`: one layer (by folder under `tests/`)
 - Single file: `npx jest tests/unit/models/movie.model.test.ts`; single test: add `-t "rejects duplicate genres"`
+- `npm run dev`: server with reload (needs `.env`); `npm run build && npm start`: compiled server
+- `npm run seed:admin`, `npm run seed:genres`, `npm run ratings:rebuild`: maintenance scripts; they write to the database in `.env` (Atlas)
 - `npm run typecheck`: `tsc --noEmit` over `src`, `tests`, `scripts`
 - `npm run build`: compiles `src` only, to `dist/` (`tsconfig.build.json`)
 
 ## Code conventions
+
+- Request flow: `routes` (with `@openapi` comments) → `authenticate` / `requireRole` → `validate(schemas)` → controller → service → model. Controllers read validated input with `valid<typeof someRequest>(res)` and the user with `currentUser(res)`; never read `req.body` or `req.query` directly.
+- Services throw `AppError` subclasses. Uniqueness is left to the indexes; `errorHandler` maps duplicate keys to 409.
+- Only `rating.service.ts` writes `movieratings`; call `recompute(movieId)` after any review write (ADR-0001).
+- `tests/api/app.test.ts` lists every documented operation; update it when adding an endpoint.
+- ts-jest runs with `isolatedModules` (no type checking), so run `npm run typecheck` as well as the tests. Jest uses one worker because parallel `mongod` instances starve small machines.
+- `swagger-jsdoc` is pinned to 6.2.8: newer versions pull in a `lru-cache` that crashes on Node 18.12.
 
 - Every model applies `toJSONPlugin` (`src/models/plugins/toJSON.ts`): `_id` becomes `id`, `__v` is dropped, and sensitive paths are hidden (`passwordHash`).
 - Case-insensitive uniqueness uses an index with `CASE_INSENSITIVE` collation (`src/models/validators.ts`). Queries that should use those indexes (title lookup) must pass the same collation.
