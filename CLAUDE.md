@@ -14,7 +14,7 @@ The development machine runs Node v24. `engines` says `>=18.12`, so check that n
 - `npm run test:unit` / `test:integration` / `test:api`: one layer (by folder under `tests/`)
 - Single file: `npx jest tests/unit/models/movie.model.test.ts`; single test: add `-t "rejects duplicate genres"`
 - `npm run dev`: server with reload (needs `.env`); `npm run build && npm start`: compiled server
-- `npm run seed:admin`, `npm run seed:genres`, `npm run ratings:rebuild`: maintenance scripts; they write to the database in `.env` (Atlas)
+- `npm run seed:admin`, `npm run seed:genres`, `npm run seed:demo` (demo users/movies/reviews, password `Demo1234`), `npm run ratings:rebuild`: maintenance scripts; they write to the database in `.env` (Atlas)
 - `npm run typecheck`: `tsc --noEmit` over `src`, `tests`, `scripts`
 - `npm run build`: compiles `src` only, to `dist/` (`tsconfig.build.json`)
 
@@ -56,7 +56,7 @@ The brief leaves many details open on purpose and expects reasoned choices; fill
 
 ## Database
 
-MongoDB Atlas, database `MoviewReviews`. The connection string lives only in `.env` (gitignored); `.env.example` shows the variables. Tests must use `mongodb-memory-server`, never the Atlas DB.
+MongoDB Atlas, database `MovieReviews`. The connection string lives only in `.env` (gitignored); `.env.example` shows the variables. Tests must use `mongodb-memory-server`, never the Atlas DB.
 
 ## Submission
 

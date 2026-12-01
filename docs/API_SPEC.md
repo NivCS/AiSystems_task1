@@ -334,7 +334,7 @@ Requests are checked in this order: authentication (401), role (403), validation
 | Variable | Required | Example / default |
 |---|---|---|
 | `MONGODB_URI` | yes | Atlas connection string (kept in `.env`, never committed) |
-| `MONGODB_DB_NAME` | yes | `MoviewReviews` |
+| `MONGODB_DB_NAME` | yes | `MovieReviews` |
 | `JWT_SECRET` | yes | long random string |
 | `JWT_EXPIRES_IN` | no | `1h` |
 | `PORT` | no | `3000` |

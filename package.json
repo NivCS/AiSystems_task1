@@ -16,6 +16,7 @@
     "start": "node dist/server.js",
     "seed:admin": "tsx scripts/seed-admin.ts",
     "seed:genres": "tsx scripts/seed-genres.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
     "ratings:rebuild": "tsx scripts/rebuild-ratings.ts"
   },
   "engines": {
