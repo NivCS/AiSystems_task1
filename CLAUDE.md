@@ -4,9 +4,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Greenfield: the repo contains only the assignment brief (`info.txt`, in Hebrew, the source of truth for requirements) and a Node `.gitignore`. There is no `package.json`, source, or tests yet, so there are no build, lint, or test commands. When the project is scaffolded, add the real commands here (including how to run a single test) and replace the sections below with the architecture as built.
+In progress. Built so far: the Mongoose models in `src/models/` (`Genre`, `User`, `Movie`, `Review`, `MovieRating`) with unit and integration tests. Not built yet: Express app, routes, services, auth, Swagger. Requirements source of truth: `info.txt` (Hebrew); design: `docs/API_SPEC.md`.
 
-The development machine has Node v18.12.1; check dependency `engines` before choosing major versions.
+The development machine runs Node v24. `engines` says `>=18.12`, so check that new dependencies support it.
+
+## Commands
+
+- `npm test`: all tests (Jest + ts-jest)
+- `npm run test:unit` / `test:integration` / `test:api`: one layer (by folder under `tests/`)
+- Single file: `npx jest tests/unit/models/movie.model.test.ts`; single test: add `-t "rejects duplicate genres"`
+- `npm run typecheck`: `tsc --noEmit` over `src`, `tests`, `scripts`
+- `npm run build`: compiles `src` only, to `dist/` (`tsconfig.build.json`)
+
+## Code conventions
+
+- Every model applies `toJSONPlugin` (`src/models/plugins/toJSON.ts`): `_id` becomes `id`, `__v` is dropped, and sensitive paths are hidden (`passwordHash`).
+- Case-insensitive uniqueness uses an index with `CASE_INSENSITIVE` collation (`src/models/validators.ts`). Queries that should use those indexes (title lookup) must pass the same collation.
+- `User.passwordHash` is `select: false`; auth code must request it with `.select('+passwordHash')`.
+- Integration tests use `tests/helpers/db.ts` (`connectTestDb` / `clearTestDb` / `closeTestDb`), which starts `mongodb-memory-server` and syncs all model indexes. The first run downloads a MongoDB binary.
 
 ## What is being built
 
