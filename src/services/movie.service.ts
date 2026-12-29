@@ -3,6 +3,7 @@ import { NotFoundError } from '../errors/AppError';
 import { Movie, MovieRating, Review, type IMovie } from '../models';
 import { CASE_INSENSITIVE } from '../models/validators';
 import type { CreateMovieInput, ListMoviesQuery, UpdateMovieInput } from '../validation/movie.schemas';
+import * as analysisService from './analysis.service';
 import * as genreService from './genre.service';
 import { skipOf, toPage, toSort, type Page } from './pagination';
 import * as ratingService from './rating.service';
@@ -12,13 +13,19 @@ const REFS = [
   { path: 'createdBy', select: 'username' },
 ];
 
-/** Movie JSON with genres and creator expanded, plus the rating stats. */
+/** Movie JSON with genres and creator expanded, plus the rating stats and aspect summary. */
 async function present(movies: HydratedDocument<IMovie>[]) {
-  const [, statsOf] = await Promise.all([
+  const ids = movies.map((movie) => movie._id);
+  const [, statsOf, summaryOf] = await Promise.all([
     Movie.populate(movies, REFS),
-    ratingService.getStatsFor(movies.map((movie) => movie._id)),
+    ratingService.getStatsFor(ids),
+    analysisService.getSummariesFor(ids),
   ]);
-  return movies.map((movie) => ({ ...movie.toJSON(), ...statsOf(movie._id) }));
+  return movies.map((movie) => ({
+    ...movie.toJSON(),
+    ...statsOf(movie._id),
+    aspectSummary: summaryOf(movie._id),
+  }));
 }
 export type MovieView = Awaited<ReturnType<typeof present>>[number];
 
@@ -126,5 +133,6 @@ export async function remove(id: string): Promise<void> {
   const movie = await find(id);
   await movie.deleteOne();
   await Review.deleteMany({ movie: movie._id });
+  await analysisService.removeForMovie(movie._id);
   await ratingService.removeForMovie(movie._id);
 }

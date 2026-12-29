@@ -1,5 +1,8 @@
 import path from 'node:path';
 import swaggerJsdoc from 'swagger-jsdoc';
+import { ANALYZER_NAMES } from '../analysis';
+import { ASPECTS, OPINIONS, SENTIMENTS } from '../analysis/result';
+import { ANALYSIS_STATUSES } from '../models';
 
 const str = (example?: string, extra: object = {}) => ({ type: 'string', ...(example && { example }), ...extra });
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
@@ -23,6 +26,8 @@ const rating = { type: 'integer', minimum: 1, maximum: 10, example: 9 };
 const reviewText = str('Mind-bending and beautifully shot.', { minLength: 1, maxLength: 2000 });
 const averageRating = { type: 'number', nullable: true, example: 8.7, description: 'null when there are no reviews' };
 const reviewCount = { type: 'integer', example: 3 };
+
+const perAspect = (schema: object) => object(Object.fromEntries(ASPECTS.map((aspect) => [aspect, schema])));
 
 const movieFields = {
   title: str('Inception', { maxLength: 200 }),
@@ -96,13 +101,38 @@ const definition = {
         genres: { type: 'array', items: object({ id, name: str('sci-fi') }) },
         averageRating,
         reviewCount,
+        aspectSummary: ref('AspectSummary'),
         createdBy: { ...userRef, nullable: true },
         ...timestamps,
       }),
       MovieInput: object(movieInput, ['title', 'releaseYear', 'genres', 'director']),
       MovieUpdate: { ...object(movieInput), minProperties: 1 },
       MovieRating: object({ movieId: id, averageRating, reviewCount }),
-      Review: object({ id, movie: id, user: userRef, rating, text: reviewText, ...timestamps }),
+      Review: object({ id, movie: id, user: userRef, rating, text: reviewText, analysis: ref('ReviewAnalysis'), ...timestamps }),
+      ReviewAnalysis: {
+        ...object(
+          {
+            status: str('done', { enum: ANALYSIS_STATUSES }),
+            version: str('rules', { enum: ANALYZER_NAMES }),
+            aspects: perAspect(
+              object({
+                sentiment: str('positive', { enum: SENTIMENTS }),
+                quote: str('beautifully shot', { nullable: true, description: 'null when not mentioned' }),
+              }),
+            ),
+            spoiler: object({ isSpoiler: { type: 'boolean', example: false }, reason: str('No plot event is revealed.') }),
+            mismatch: { type: 'boolean', example: false, description: 'The rating contradicts the text' },
+          },
+          ['status', 'version'],
+        ),
+        nullable: true,
+        description:
+          'Runs in the background after each save. The result fields appear when status is done. null for a review that was never analyzed.',
+      },
+      AspectSummary: object({
+        analyzedReviews: { type: 'integer', example: 3 },
+        aspects: perAspect(object(Object.fromEntries(OPINIONS.map((o) => [o, { type: 'integer', example: 1 }])))),
+      }),
       ReviewInput: object({ rating, text: reviewText }, ['rating', 'text']),
       ReviewUpdate: { ...object({ rating, text: reviewText }), minProperties: 1 },
     },

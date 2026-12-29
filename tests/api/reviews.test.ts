@@ -29,6 +29,7 @@ describe('POST /api/movies/:movieId/reviews', () => {
       user: { id, username: user.username },
       rating: 9,
       text: 'Great',
+      analysis: { status: 'pending', version: 'rules' },
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     });

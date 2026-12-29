@@ -15,7 +15,8 @@ The development machine runs Node v24. `engines` says `>=18.12`, so check that n
 - Single file: `npx jest tests/unit/models/movie.model.test.ts`; single test: add `-t "rejects duplicate genres"`
 - `npm run dev`: server with reload (needs `.env`); `npm run build && npm start`: compiled server
 - `npm run seed:admin`, `npm run seed:genres`, `npm run seed:demo` (demo users/movies/reviews, password `Demo1234`), `npm run ratings:rebuild`: maintenance scripts; they write to the database in `.env` (Atlas)
-- `npm run typecheck`: `tsc --noEmit` over `src`, `tests`, `scripts`
+- `npm run eval -- --version=A [--split=dev]`: scores a review analysis version on `evals/dataset.json`; no database. Tune on `dev` only, report `test`
+- `npm run typecheck`: `tsc --noEmit` over `src`, `tests`, `scripts`, `evals`
 - `npm run build`: compiles `src` only, to `dist/` (`tsconfig.build.json`)
 
 ## Code conventions
@@ -23,6 +24,7 @@ The development machine runs Node v24. `engines` says `>=18.12`, so check that n
 - Request flow: `routes` (with `@openapi` comments) → `authenticate` / `requireRole` → `validate(schemas)` → controller → service → model. Controllers read validated input with `valid<typeof someRequest>(res)` and the user with `currentUser(res)`; never read `req.body` or `req.query` directly.
 - Services throw `AppError` subclasses. Uniqueness is left to the indexes; `errorHandler` maps duplicate keys to 409.
 - Only `rating.service.ts` writes `movieratings`; call `recompute(movieId)` after any review write (ADR-0001).
+- Only `analysis.service.ts` writes `reviewanalyses`; call `schedule(reviewId, movieId)` after a review save (ADR-0004). It runs in the background, so tests await `idle()` before checking results. Analyzer versions live in `src/analysis/`; see `docs/ANALYSIS_PLAN.md`.
 - `tests/api/app.test.ts` lists every documented operation; update it when adding an endpoint.
 - ts-jest runs with `isolatedModules` (no type checking), so run `npm run typecheck` as well as the tests. Jest uses one worker because parallel `mongod` instances starve small machines.
 - `swagger-jsdoc` is pinned to 6.2.8: newer versions pull in a `lru-cache` that crashes on Node 18.12.

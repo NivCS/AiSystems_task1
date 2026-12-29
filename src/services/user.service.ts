@@ -1,6 +1,7 @@
 import { NotFoundError, ValidationError } from '../errors/AppError';
 import { Review, User, type Role } from '../models';
 import type { Pagination } from '../validation/common';
+import * as analysisService from './analysis.service';
 import { skipOf, toPage } from './pagination';
 import * as ratingService from './rating.service';
 
@@ -27,7 +28,9 @@ export async function remove(id: string, actorId: string): Promise<void> {
   if (id.toLowerCase() === actorId) throw new ValidationError('You cannot delete yourself');
   const user = await User.findByIdAndDelete(id);
   if (!user) throw new NotFoundError('User');
-  const movieIds = await Review.distinct('movie', { user: user._id });
+  const reviews = await Review.find({ user: user._id }, 'movie').lean();
   await Review.deleteMany({ user: user._id });
-  for (const movieId of movieIds) await ratingService.recompute(movieId);
+  await analysisService.removeForReviews(reviews.map((review) => review._id));
+  // One review per movie, so every movie appears once.
+  for (const { movie } of reviews) await ratingService.recompute(movie);
 }

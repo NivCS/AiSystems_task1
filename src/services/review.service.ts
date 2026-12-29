@@ -1,6 +1,9 @@
+import type { HydratedDocument } from 'mongoose';
 import { ForbiddenError, NotFoundError } from '../errors/AppError';
-import { Movie, Review, type Role } from '../models';
+import { Movie, Review, type IReview, type Role } from '../models';
 import type { CreateReviewInput, ListReviewsQuery, UpdateReviewInput } from '../validation/review.schemas';
+import * as analysisService from './analysis.service';
+import type { AnalysisView } from './analysis.service';
 import { skipOf, toPage, toSort } from './pagination';
 import * as ratingService from './rating.service';
 
@@ -10,6 +13,20 @@ export interface Actor {
 }
 
 const AUTHOR = { path: 'user', select: 'username' };
+
+/** Review JSON plus its analysis. */
+const present = (review: HydratedDocument<IReview>, analysis: AnalysisView | null) => ({
+  ...review.toJSON(),
+  id: review.id as string,
+  analysis,
+});
+
+/** Refreshes everything derived from a review that was just saved. */
+async function afterSave(review: HydratedDocument<IReview>) {
+  await ratingService.recompute(review.movie);
+  const analysis = await analysisService.schedule(review._id, review.movie);
+  return present(await review.populate(AUTHOR), analysis);
+}
 
 async function assertMovieExists(movieId: string): Promise<void> {
   if (!(await Movie.exists({ _id: movieId }))) throw new NotFoundError('Movie');
@@ -39,33 +56,38 @@ export async function listForMovie(movieId: string, query: ListReviewsQuery) {
     Review.find(filter).sort(toSort(query.sort)).skip(skipOf(query)).limit(query.limit).populate(AUTHOR),
     Review.countDocuments(filter),
   ]);
-  return toPage(reviews, total, query);
+  const analysisOf = await analysisService.getViewsFor(reviews.map((review) => review._id));
+  return toPage(
+    reviews.map((review) => present(review, analysisOf(review._id))),
+    total,
+    query,
+  );
 }
 
 /** One review per user per movie, enforced by the unique index (409). */
 export async function create(movieId: string, actor: Actor, input: CreateReviewInput) {
   await assertMovieExists(movieId);
   const review = await Review.create({ ...input, movie: movieId, user: actor.id });
-  await ratingService.recompute(review.movie);
-  return review.populate(AUTHOR);
+  return afterSave(review);
 }
 
 export async function getById(id: string) {
   const review = await Review.findById(id).populate(AUTHOR);
   if (!review) throw new NotFoundError('Review');
-  return review;
+  const analysisOf = await analysisService.getViewsFor([review._id]);
+  return present(review, analysisOf(review._id));
 }
 
 export async function update(id: string, actor: Actor, input: UpdateReviewInput) {
   const review = await getChangeable(id, actor, 'edit');
   review.set(input);
   await review.save();
-  await ratingService.recompute(review.movie);
-  return review.populate(AUTHOR);
+  return afterSave(review);
 }
 
 export async function remove(id: string, actor: Actor): Promise<void> {
   const review = await getChangeable(id, actor, 'delete');
   await review.deleteOne();
+  await analysisService.removeForReviews([review._id]);
   await ratingService.recompute(review.movie);
 }
