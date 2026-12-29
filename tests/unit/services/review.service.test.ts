@@ -1,5 +1,6 @@
 import { ForbiddenError } from '../../../src/errors/AppError';
 import { Review } from '../../../src/models';
+import * as analysisService from '../../../src/services/analysis.service';
 import * as ratingService from '../../../src/services/rating.service';
 import * as reviewService from '../../../src/services/review.service';
 
@@ -8,15 +9,18 @@ jest.mock('../../../src/models', () => ({
   Movie: { exists: jest.fn() },
 }));
 jest.mock('../../../src/services/rating.service');
+jest.mock('../../../src/services/analysis.service');
 
 const findById = Review.findById as jest.Mock;
 const makeReview = () => ({
+  _id: 'review1',
   user: 'author',
   movie: 'movie1',
   deleteOne: jest.fn(),
   set: jest.fn(),
   save: jest.fn(),
-  populate: jest.fn(),
+  populate: jest.fn().mockReturnThis(),
+  toJSON: jest.fn(),
 });
 const actor = (id: string, role: 'user' | 'admin') => ({ id, role });
 
@@ -28,14 +32,16 @@ describe('review editing', () => {
     expect(review.set).not.toHaveBeenCalled();
     expect(review.save).not.toHaveBeenCalled();
     expect(ratingService.recompute).not.toHaveBeenCalled();
+    expect(analysisService.schedule).not.toHaveBeenCalled();
   });
 
-  it('allows the author and recomputes', async () => {
+  it('allows the author, recomputes and analyzes again', async () => {
     const review = makeReview();
     findById.mockResolvedValue(review);
     await reviewService.update('r', actor('author', 'user'), { rating: 1 });
     expect(review.save).toHaveBeenCalled();
     expect(ratingService.recompute).toHaveBeenCalledWith('movie1');
+    expect(analysisService.schedule).toHaveBeenCalledWith('review1', 'movie1');
   });
 });
 
@@ -53,6 +59,7 @@ describe('review deletion', () => {
     findById.mockResolvedValue(review);
     await reviewService.remove('r', who);
     expect(review.deleteOne).toHaveBeenCalled();
+    expect(analysisService.removeForReviews).toHaveBeenCalledWith(['review1']);
     expect(ratingService.recompute).toHaveBeenCalledWith('movie1');
   });
 });

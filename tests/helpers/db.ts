@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import * as analysisService from '../../src/services/analysis.service';
 
 let mongo: MongoMemoryServer | undefined;
 
@@ -10,12 +11,14 @@ export async function connectTestDb(): Promise<void> {
   await Promise.all(Object.values(mongoose.models).map((model) => model.syncIndexes()));
 }
 
-/** Empties every collection but keeps indexes. */
+/** Empties every collection but keeps indexes. Waits for background analyses first. */
 export async function clearTestDb(): Promise<void> {
+  await analysisService.idle();
   await Promise.all(Object.values(mongoose.models).map((model) => model.deleteMany({})));
 }
 
 export async function closeTestDb(): Promise<void> {
+  await analysisService.idle();
   await mongoose.disconnect();
   await mongo?.stop();
   mongo = undefined;

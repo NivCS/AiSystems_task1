@@ -1,0 +1,447 @@
+{
+  "version": "C",
+  "analyzer": "improved",
+  "split": "dev",
+  "metrics": {
+    "reviews": 10,
+    "aspectAccuracy": 0.9,
+    "aspectMacroF1": 0.83992673992674,
+    "spoiler": {
+      "precision": 0.5,
+      "recall": 1,
+      "f1": 0.6666666666666666
+    },
+    "mismatch": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    "validResponses": 1,
+    "validQuotes": 1,
+    "latencyMs": {
+      "mean": 14812.494130000001,
+      "p95": 36572.2906
+    }
+  },
+  "rows": [
+    {
+      "id": "dev-01",
+      "mistakes": [],
+      "expected": {
+        "aspects": {
+          "acting": "positive",
+          "plot": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "positive",
+            "quote": "The acting is superb"
+          },
+          "plot": {
+            "sentiment": "positive",
+            "quote": "the script never wastes a line"
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 36572.2906
+    },
+    {
+      "id": "dev-02",
+      "mistakes": [
+        "directing: expected not_mentioned, got negative",
+        "mismatch: expected false, got true"
+      ],
+      "expected": {
+        "aspects": {
+          "plot": "negative",
+          "cinematography": "negative"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "negative",
+            "quote": "A tired story"
+          },
+          "directing": {
+            "sentiment": "negative",
+            "quote": "camera work that made me dizzy"
+          },
+          "cinematography": {
+            "sentiment": "negative",
+            "quote": "camera work that made me dizzy"
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": true
+      },
+      "latencyMs": 12324.233300000007
+    },
+    {
+      "id": "dev-03",
+      "mistakes": [],
+      "expected": {
+        "aspects": {
+          "plot": "negative"
+        },
+        "spoiler": false,
+        "mismatch": true
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "negative",
+            "quote": "Dull, far too long and badly written."
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": true
+      },
+      "latencyMs": 12038.4703
+    },
+    {
+      "id": "dev-04",
+      "mistakes": [],
+      "expected": {
+        "aspects": {
+          "plot": "mixed",
+          "music": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "mixed",
+            "quote": "The first half of the story is gripping, but the ending falls apart"
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "positive",
+            "quote": "The soundtrack is lovely all the way through"
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It doesn't reveal any plot twists or surprises."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 13624.589200000002
+    },
+    {
+      "id": "dev-05",
+      "mistakes": [
+        "plot: expected not_mentioned, got positive"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": true,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "positive",
+            "quote": "I did not expect the captain to be the one who sank the ship."
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": true,
+          "reason": "It reveals the captain's role in the ship's sinking."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 13573.857100000008
+    },
+    {
+      "id": "dev-06",
+      "mistakes": [],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 11080.872299999988
+    },
+    {
+      "id": "dev-07",
+      "mistakes": [],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 11663.901400000002
+    },
+    {
+      "id": "dev-08",
+      "mistakes": [
+        "mismatch: expected true, got false"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": true
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 11583.688299999994
+    },
+    {
+      "id": "dev-09",
+      "mistakes": [
+        "plot: expected not_mentioned, got mixed"
+      ],
+      "expected": {
+        "aspects": {
+          "directing": "mixed",
+          "acting": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "positive",
+            "quote": "The lead actress carries the film on her shoulders"
+          },
+          "plot": {
+            "sentiment": "mixed",
+            "quote": "yet he lets every scene run too long"
+          },
+          "directing": {
+            "sentiment": "mixed",
+            "quote": "The director clearly has talent"
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "It reveals nothing about the story."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 12420.493600000002
+    },
+    {
+      "id": "dev-10",
+      "mistakes": [
+        "plot: expected not_mentioned, got positive",
+        "directing: expected not_mentioned, got positive",
+        "spoiler: expected false, got true"
+      ],
+      "expected": {
+        "aspects": {
+          "cinematography": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "positive",
+            "quote": "There is a twist near the end that I won't give away"
+          },
+          "directing": {
+            "sentiment": "positive",
+            "quote": "Every shot looks like a painting"
+          },
+          "cinematography": {
+            "sentiment": "positive",
+            "quote": "Every shot looks like a painting"
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": true,
+          "reason": "It mentions a twist but doesn't specify what it is."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 13242.545199999993
+    }
+  ]
+}
