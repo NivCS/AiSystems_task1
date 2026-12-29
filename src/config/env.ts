@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ANALYZER_NAMES } from '../analysis';
 
 const envSchema = z.object({
   MONGODB_URI: z.string().min(1),
@@ -7,6 +8,8 @@ const envSchema = z.object({
   // A unit is required: jsonwebtoken reads a bare "3600" as milliseconds.
   JWT_EXPIRES_IN: z.string().regex(/^\d+[smhd]$/, 'must look like 30m, 1h or 7d').default('1h'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  /** Which review analysis version runs (docs/ANALYSIS_PLAN.md). */
+  ANALYZER: z.enum(ANALYZER_NAMES).default('rules'),
 });
 
 export type Env = z.infer<typeof envSchema>;

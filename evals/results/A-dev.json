@@ -1,0 +1,449 @@
+{
+  "version": "A",
+  "analyzer": "rules",
+  "split": "dev",
+  "metrics": {
+    "reviews": 10,
+    "aspectAccuracy": 0.9,
+    "aspectMacroF1": 0.6047619047619048,
+    "spoiler": {
+      "precision": null,
+      "recall": 0,
+      "f1": 0
+    },
+    "mismatch": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    "validResponses": 1,
+    "validQuotes": 1,
+    "latencyMs": {
+      "mean": 1.715179944038391,
+      "p95": 11.401099920272827
+    }
+  },
+  "rows": [
+    {
+      "id": "dev-01",
+      "mistakes": [],
+      "expected": {
+        "aspects": {
+          "acting": "positive",
+          "plot": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "positive",
+            "quote": "The acting is superb and the script never wastes a line"
+          },
+          "plot": {
+            "sentiment": "positive",
+            "quote": "The acting is superb and the script never wastes a line"
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 11.401099920272827
+    },
+    {
+      "id": "dev-02",
+      "mistakes": [],
+      "expected": {
+        "aspects": {
+          "plot": "negative",
+          "cinematography": "negative"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "negative",
+            "quote": "A tired story, flat characters and camera work that made me dizzy"
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "negative",
+            "quote": "flat characters and camera work that made me dizzy"
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 2.1775999069213867
+    },
+    {
+      "id": "dev-03",
+      "mistakes": [
+        "plot: expected negative, got not_mentioned"
+      ],
+      "expected": {
+        "aspects": {
+          "plot": "negative"
+        },
+        "spoiler": false,
+        "mismatch": true
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": true
+      },
+      "latencyMs": 0.24159979820251465
+    },
+    {
+      "id": "dev-04",
+      "mistakes": [
+        "plot: expected mixed, got positive"
+      ],
+      "expected": {
+        "aspects": {
+          "plot": "mixed",
+          "music": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "positive",
+            "quote": "The first half of the story is gripping"
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "positive",
+            "quote": "The soundtrack is lovely all the way through"
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 0.6512000560760498
+    },
+    {
+      "id": "dev-05",
+      "mistakes": [
+        "spoiler: expected true, got false"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": true,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 0.8454999923706055
+    },
+    {
+      "id": "dev-06",
+      "mistakes": [
+        "mismatch: expected false, got true"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": true
+      },
+      "latencyMs": 0.8005001544952393
+    },
+    {
+      "id": "dev-07",
+      "mistakes": [],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 0.207899808883667
+    },
+    {
+      "id": "dev-08",
+      "mistakes": [
+        "mismatch: expected true, got false"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": true
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 0.18539977073669434
+    },
+    {
+      "id": "dev-09",
+      "mistakes": [
+        "acting: expected positive, got not_mentioned",
+        "directing: expected mixed, got not_mentioned"
+      ],
+      "expected": {
+        "aspects": {
+          "directing": "mixed",
+          "acting": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 0.3399999141693115
+    },
+    {
+      "id": "dev-10",
+      "mistakes": [
+        "cinematography: expected positive, got not_mentioned"
+      ],
+      "expected": {
+        "aspects": {
+          "cinematography": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No phrase that usually reveals a plot detail was found."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 0.30100011825561523
+    }
+  ]
+}

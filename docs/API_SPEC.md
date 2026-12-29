@@ -128,6 +128,23 @@ Derived rating stats, one document per movie. See [ADR-0001](adr/0001-movie-rati
 | `reviewCount` | integer | ≥ 1 (a movie with no reviews has no document) |
 | `updatedAt` | Date | time of the last recompute |
 
+### ReviewAnalysis (`reviewanalyses`)
+
+Automatic analysis of a review, one document per review. See [ADR-0004](adr/0004-review-analysis.md); label definitions are in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
+
+| Field | Type | Rules |
+|---|---|---|
+| `_id` | ObjectId | equals the review's `_id` |
+| `movie` | ObjectId → Movie | for the movie summary |
+| `status` | `"pending" \| "done" \| "failed"` | |
+| `version` | string | the `ANALYZER` that ran |
+| `aspects` | object | `acting`, `plot`, `directing`, `cinematography`, `music`, each `{ sentiment, quote }`. `sentiment` is `positive`, `negative`, `mixed` or `not_mentioned`; `quote` is text from the review, or `null` when not mentioned |
+| `spoiler` | object | `{ isSpoiler, reason }` |
+| `mismatch` | boolean | the rating contradicts the text |
+| `jobId`, `error` | | internal, never returned |
+
+`aspects`, `spoiler` and `mismatch` exist only when `status` is `done`.
+
 ### Rating calculation
 
 - `RatingService` is the only code that writes `movieratings`.
@@ -138,8 +155,9 @@ Derived rating stats, one document per movie. See [ADR-0001](adr/0001-movie-rati
 
 ### Cascades
 
-- Deleting a movie deletes all of its reviews and its `movieratings` document.
-- Deleting a user deletes their reviews and recomputes the stats of each affected movie. Movies the user added stay; their `createdBy` then refers to a missing user and is returned as `null`.
+- Deleting a review deletes its analysis.
+- Deleting a movie deletes all of its reviews, their analyses and its `movieratings` document.
+- Deleting a user deletes their reviews with their analyses and recomputes the stats of each affected movie. Movies the user added stay; their `createdBy` then refers to a missing user and is returned as `null`.
 - A genre can't be deleted while any movie references it (409). Re-tag those movies first.
 
 ## 4. Endpoints
@@ -226,10 +244,16 @@ No match → `200 []`, not 404: this is a collection query, and an empty result 
   "director": "Christopher Nolan",
   "actors": ["Leonardo DiCaprio", "Elliot Page"], "description": "...", "durationMinutes": 148,
   "averageRating": 8.7, "reviewCount": 3,
+  "aspectSummary": {
+    "analyzedReviews": 3,
+    "aspects": { "acting": { "positive": 2, "negative": 1, "mixed": 0 }, "plot": { "...": 0 }, "...": {} }
+  },
   "createdBy": { "id": "665e...", "username": "noam" },
   "createdAt": "...", "updatedAt": "..."
 }
 ```
+
+`aspectSummary` counts the opinions in all analyzed reviews of the movie. All five aspects are always present, with zeros when nobody mentioned them. `analyzedReviews` can be lower than `reviewCount` while analyses are pending or failed. Movie lists return the same field.
 
 Errors: 400 (bad id), 404.
 
@@ -274,7 +298,9 @@ Reads the movie's `movieratings` document.
 #### `GET /api/movies/:movieId/reviews` 🔓
 
 Query: `page`, `limit`, `sort` (`createdAt` or `rating`, `-` prefix for descending; default `-createdAt`).
-`200` → paginated reviews, each `{ "id", "movie": "<movieId>", "user": { "id", "username" }, "rating", "text", "createdAt", "updatedAt" }`. Errors: 400, 404 (movie).
+`200` → paginated reviews, each `{ "id", "movie": "<movieId>", "user": { "id", "username" }, "rating", "text", "analysis", "createdAt", "updatedAt" }`. Errors: 400, 404 (movie).
+
+`analysis` is `{ "status", "version", "aspects"?, "spoiler"?, "mismatch"? }`, or `null` for a review saved before this feature existed. Every endpoint that returns a review includes it.
 
 #### `POST /api/movies/:movieId/reviews` 🔑
 
@@ -282,7 +308,7 @@ Query: `page`, `limit`, `sort` (`createdAt` or `rating`, `-` prefix for descendi
 { "rating": 9, "text": "Mind-bending and beautifully shot." }
 ```
 
-Any logged-in user, admins included. `201` → review, with a `Location` header; the movie's rating is recomputed. Errors: 400, 401, 404 (movie), 409 (already reviewed).
+Any logged-in user, admins included. `201` → review, with a `Location` header; the movie's rating is recomputed. The response has `analysis.status: "pending"`; read the review again for the result. A failed analysis never affects saving. Errors: 400, 401, 404 (movie), 409 (already reviewed).
 
 #### `GET /api/reviews/:id` 🔓
 
@@ -290,7 +316,7 @@ Any logged-in user, admins included. `201` → review, with a `Location` header;
 
 #### `PATCH /api/reviews/:id` 🔑 author only
 
-Body: `rating` and/or `text`. `200` → updated review; rating recomputed. Errors: 400, 401, 403 (not the author, admins included), 404.
+Body: `rating` and/or `text`. `200` → updated review; rating recomputed and the review analyzed again. Errors: 400, 401, 403 (not the author, admins included), 404.
 
 #### `DELETE /api/reviews/:id` 🔑 author or 👑
 
@@ -312,7 +338,9 @@ src/
   services/           # business rules: review authorship checks, cascades
                       #   rating.service.ts is the only writer of movieratings (ADR-0001)
                       #   genre.service.ts resolves genre names to ids and guards deletes (ADR-0003)
-  models/             # Mongoose schemas and indexes: User, Movie, Genre, Review, MovieRating
+                      #   analysis.service.ts is the only writer of reviewanalyses (ADR-0004)
+  analysis/           # review analyzers behind one interface, result schema, version registry
+  models/             # Mongoose schemas and indexes: User, Movie, Genre, Review, MovieRating, ReviewAnalysis
   validation/         # request schemas (zod) per endpoint
   errors/AppError.ts  # typed errors (NotFoundError, ForbiddenError, ...) mapped by errorHandler
   docs/swagger.ts     # OpenAPI definition
@@ -339,6 +367,7 @@ Requests are checked in this order: authentication (401), role (403), validation
 | `JWT_SECRET` | yes | long random string |
 | `JWT_EXPIRES_IN` | no | `1h` |
 | `PORT` | no | `3000` |
+| `ANALYZER` | no | `rules` (default): which review analysis version runs |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | for seeding | |
 
 The app refuses to start if a required variable is missing.
@@ -350,4 +379,5 @@ The app refuses to start if a required variable is missing.
 - Unit: validation schemas, auth/role middleware, services (review authorship, rating math, cascades) with models mocked.
 - Integration: services + models. Covers unique indexes; `movieratings` matching the reviews after each create, update, and delete; the document being removed when the last review goes; a missing document reading as `null` / `0`; and cascades removing reviews and stats.
 - API: every endpoint's success path plus each listed error code, including every 401/403 case in the section 2 table (e.g. a regular user gets 403 on `POST`, `PATCH`, and `DELETE /api/movies`). Pagination tests: the default page size; `limit=101` and `page=0` return 400; a page past the end is empty with the correct `total`; `total` is the same on every page. Title lookup tests: case-insensitive exact match; no partial matches; several movies with the same title, newest first; `[]` when nothing matches; a URL-encoded title with spaces; 400 for a blank or over-long title. Genre tests: CRUD with admin vs user vs anonymous permissions; a duplicate name in any case → 409; deleting a genre in use → 409; a movie with an unknown genre name → 400; a rename shows up in movie responses; `?genre=` filtering, including an unknown name giving an empty page.
+- Review analysis: tests and evals are described in [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 - Commands: `npm test`, `npm run test:unit`, `npm run test:integration`, `npm run test:api`, `npm run test:coverage`.
