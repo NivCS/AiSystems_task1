@@ -19,8 +19,8 @@
     "validResponses": 1,
     "validQuotes": 1,
     "latencyMs": {
-      "mean": 1.3429766496022542,
-      "p95": 3.341200113296509
+      "mean": 0.18561999999998308,
+      "p95": 0.46909999999991214
     }
   },
   "rows": [
@@ -64,7 +64,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 19.87660002708435
+      "latencyMs": 3.0365000000000464
     },
     {
       "id": "test-02",
@@ -106,7 +106,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 3.341200113296509
+      "latencyMs": 0.46909999999991214
     },
     {
       "id": "test-03",
@@ -148,7 +148,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.36119985580444336
+      "latencyMs": 0.10609999999996944
     },
     {
       "id": "test-04",
@@ -191,7 +191,7 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.30100011825561523
+      "latencyMs": 0.08409999999992124
     },
     {
       "id": "test-05",
@@ -235,7 +235,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.6947000026702881
+      "latencyMs": 0.09900000000004638
     },
     {
       "id": "test-06",
@@ -276,7 +276,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.9781999588012695
+      "latencyMs": 0.09109999999998308
     },
     {
       "id": "test-07",
@@ -319,7 +319,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.4405999183654785
+      "latencyMs": 0.0888999999999669
     },
     {
       "id": "test-08",
@@ -362,7 +362,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.39300012588500977
+      "latencyMs": 0.09169999999994616
     },
     {
       "id": "test-09",
@@ -403,7 +403,7 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.5037999153137207
+      "latencyMs": 0.07380000000000564
     },
     {
       "id": "test-10",
@@ -446,7 +446,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.47119998931884766
+      "latencyMs": 0.10059999999998581
     },
     {
       "id": "test-11",
@@ -489,7 +489,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.49000000953674316
+      "latencyMs": 0.060899999999946886
     },
     {
       "id": "test-12",
@@ -532,7 +532,7 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.49759984016418457
+      "latencyMs": 0.060100000000034015
     },
     {
       "id": "test-13",
@@ -573,7 +573,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.41480016708374023
+      "latencyMs": 0.05709999999999127
     },
     {
       "id": "test-14",
@@ -612,7 +612,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.44099998474121094
+      "latencyMs": 0.05259999999998399
     },
     {
       "id": "test-15",
@@ -655,7 +655,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.3315000534057617
+      "latencyMs": 0.04769999999996344
     },
     {
       "id": "test-16",
@@ -700,7 +700,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.45419979095458984
+      "latencyMs": 0.0584999999999809
     },
     {
       "id": "test-17",
@@ -743,7 +743,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 1.5174999237060547
+      "latencyMs": 0.06409999999993943
     },
     {
       "id": "test-18",
@@ -784,7 +784,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.5308001041412354
+      "latencyMs": 0.058699999999930697
     },
     {
       "id": "test-19",
@@ -827,7 +827,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.6802000999450684
+      "latencyMs": 0.0522000000000844
     },
     {
       "id": "test-20",
@@ -870,7 +870,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 2.3337998390197754
+      "latencyMs": 0.0504999999999427
     },
     {
       "id": "test-21",
@@ -913,7 +913,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.4621999263763428
+      "latencyMs": 0.04399999999998272
     },
     {
       "id": "test-22",
@@ -952,7 +952,7 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.3965001106262207
+      "latencyMs": 0.054300000000012005
     },
     {
       "id": "test-23",
@@ -993,7 +993,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.29129981994628906
+      "latencyMs": 0.08929999999998017
     },
     {
       "id": "test-24",
@@ -1038,7 +1038,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.4793999195098877
+      "latencyMs": 0.05510000000003856
     },
     {
       "id": "test-25",
@@ -1081,7 +1081,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.40269994735717773
+      "latencyMs": 0.04809999999997672
     },
     {
       "id": "test-26",
@@ -1120,7 +1120,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.4063999652862549
+      "latencyMs": 0.09429999999997563
     },
     {
       "id": "test-27",
@@ -1165,7 +1165,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.6327998638153076
+      "latencyMs": 0.16800000000000637
     },
     {
       "id": "test-28",
@@ -1213,7 +1213,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 1.0397000312805176
+      "latencyMs": 0.06939999999997326
     },
     {
       "id": "test-29",
@@ -1257,7 +1257,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.5917999744415283
+      "latencyMs": 0.058300000000031105
     },
     {
       "id": "test-30",
@@ -1302,7 +1302,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.5336000919342041
+      "latencyMs": 0.08449999999993452
     }
   ]
 }
