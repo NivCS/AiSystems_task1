@@ -82,8 +82,8 @@ describe('review analysis', () => {
     expect(await Review.countDocuments()).toBe(1);
   });
 
-  it('switches to the basic version by configuration only', async () => {
-    jest.spyOn(env, 'getEnv').mockReturnValue({ ...env.getEnv(), ANALYZER: 'basic' });
+  it.each(['basic', 'improved'] as const)('switches to the %s version by configuration only', async (version) => {
+    jest.spyOn(env, 'getEnv').mockReturnValue({ ...env.getEnv(), ANALYZER: version });
     const notMentioned = { sentiment: 'not_mentioned', quote: null };
     const modelAnswer = {
       aspects: {
@@ -95,9 +95,9 @@ describe('review analysis', () => {
     };
     jest.spyOn(llm, 'createLlmClient').mockReturnValue({ complete: async () => JSON.stringify(modelAnswer) });
     const { res, url } = await postReview('Honestly, the score soars.');
-    expect(res.body.analysis).toEqual({ status: 'pending', version: 'basic' });
+    expect(res.body.analysis).toEqual({ status: 'pending', version });
     await analysisService.idle();
-    expect((await get(url)).analysis).toEqual({ status: 'done', version: 'basic', ...modelAnswer });
+    expect((await get(url)).analysis).toEqual({ status: 'done', version, ...modelAnswer });
   });
 
   it('returns analysis: null for a review saved before the feature', async () => {

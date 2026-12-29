@@ -17,8 +17,8 @@ Three versions do this behind one interface. We build, test and score each one b
 | Version | `ANALYZER` | How it works | Status |
 |---|---|---|---|
 | **A** | `rules` | Keyword lists and rules in code, no LLM. The baseline | built |
-| **B** | `basic` | One model call, basic prompt, JSON schema, no examples | in progress |
-| **C** | `improved` | The same call as B, plus few-shot examples | after B |
+| **B** | `basic` | One model call, basic prompt, JSON schema, no examples | built |
+| **C** | `improved` | The same call as B, plus few-shot examples | built |
 
 B and C use the same model and settings, so any difference between them comes from the prompt.
 
@@ -29,6 +29,7 @@ B and C use the same model and settings, so any difference between them comes fr
 - **One retry**: an answer that isn't JSON, fails the schema or has a quote that isn't in the review is sent back once with the reason, and the model answers again. A second invalid answer fails the analysis.
 - **No retry when unavailable**: a refused connection, an HTTP error or a timeout fails at once. Retrying would hold up the one-at-a-time queue (ADR-0004).
 - **Prompt (B)**: instructions with the definitions below, then the rating and the review. No examples.
+- **Prompt (C)**: B's prompt, with 5 worked examples as earlier user and assistant turns before the review. The examples are written for C (`FEW_SHOT_EXAMPLES` in `src/analysis/prompts.ts`), not taken from the dataset, and each targets a mistake B made on `dev`: mismatch at a middle rating, opinions on aspects the review never names, a twist that is only mentioned, and a shot read as directing. A unit test checks that every example answer passes `checkAnalysis` and that no example text is in the dataset.
 
 ## Tools
 
@@ -83,4 +84,4 @@ Evals measure quality, so they run separately from `npm test`. From version B on
 2. `LlmClient`, `OllamaClient`, version B: timeout, validation, one retry. **Checkpoint: score B.**
 3. Version C. **Checkpoint: score C.**
 4. `npm run analysis:retry`: re-analyze failed, stuck or missing reviews.
-5. Report (up to 3 pages): results table, failure analysis, production decision.
+5. Report (up to 3 pages): results table, failure analysis, production decision. Done: [ANALYSIS_REPORT.md](ANALYSIS_REPORT.md).

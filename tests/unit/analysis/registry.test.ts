@@ -8,10 +8,19 @@ const OLLAMA_VARS = ['OLLAMA_URL', 'OLLAMA_MODEL', 'OLLAMA_TIMEOUT_MS'];
 afterEach(() => OLLAMA_VARS.forEach((name) => delete process.env[name]));
 
 describe('analyzer registry', () => {
-  it('offers rules and basic', () => {
-    expect(ANALYZER_NAMES).toEqual(['rules', 'basic']);
+  it('offers rules, basic and improved', () => {
+    expect(ANALYZER_NAMES).toEqual(['rules', 'basic', 'improved']);
     expect(createAnalyzer('rules')).toBeInstanceOf(RulesAnalyzer);
     expect(createAnalyzer('basic')).toBeInstanceOf(LlmAnalyzer);
+    expect(createAnalyzer('improved')).toBeInstanceOf(LlmAnalyzer);
+  });
+
+  it('lets the caller supply the LLM client', async () => {
+    const complete = jest.fn().mockRejectedValue(new Error('fake client'));
+    await expect(createAnalyzer('basic', () => ({ complete })).analyze({ text: 'Fine.', rating: 5 })).rejects.toThrow(
+      'fake client',
+    );
+    expect(complete).toHaveBeenCalledTimes(1);
   });
 });
 
