@@ -19,8 +19,8 @@
     "validResponses": 1,
     "validQuotes": 1,
     "latencyMs": {
-      "mean": 1.715179944038391,
-      "p95": 11.401099920272827
+      "mean": 0.6239899999999977,
+      "p95": 3.800799999999981
     }
   },
   "rows": [
@@ -64,7 +64,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 11.401099920272827
+      "latencyMs": 3.800799999999981
     },
     {
       "id": "dev-02",
@@ -106,7 +106,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 2.1775999069213867
+      "latencyMs": 0.4952000000000112
     },
     {
       "id": "dev-03",
@@ -149,7 +149,7 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.24159979820251465
+      "latencyMs": 0.14449999999999363
     },
     {
       "id": "dev-04",
@@ -193,7 +193,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.6512000560760498
+      "latencyMs": 0.14080000000001291
     },
     {
       "id": "dev-05",
@@ -234,7 +234,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.8454999923706055
+      "latencyMs": 0.8772999999999911
     },
     {
       "id": "dev-06",
@@ -275,7 +275,7 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.8005001544952393
+      "latencyMs": 0.16160000000002128
     },
     {
       "id": "dev-07",
@@ -314,7 +314,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.207899808883667
+      "latencyMs": 0.16689999999999827
     },
     {
       "id": "dev-08",
@@ -355,7 +355,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.18539977073669434
+      "latencyMs": 0.08899999999999864
     },
     {
       "id": "dev-09",
@@ -400,7 +400,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.3399999141693115
+      "latencyMs": 0.1069999999999709
     },
     {
       "id": "dev-10",
@@ -443,7 +443,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.30100011825561523
+      "latencyMs": 0.25679999999999836
     }
   ]
 }

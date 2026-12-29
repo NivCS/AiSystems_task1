@@ -1,6 +1,9 @@
 import { Types } from 'mongoose';
 import * as analysis from '../../../src/analysis';
+import * as llm from '../../../src/analysis/llm';
+import { LlmUnavailableError } from '../../../src/analysis/llm/LlmClient';
 import { ASPECTS } from '../../../src/analysis/result';
+import * as env from '../../../src/config/env';
 import type { ReviewInput } from '../../../src/analysis/ReviewAnalyzer';
 import { Review, ReviewAnalysis } from '../../../src/models';
 import * as analysisService from '../../../src/services/analysis.service';
@@ -131,5 +134,56 @@ describe('analysis.service', () => {
     });
     expect(summaryOf(other)).toMatchObject({ analyzedReviews: 1, aspects: { music: { positive: 1 }, acting: zero } });
     expect(summaryOf(empty)).toMatchObject({ analyzedReviews: 0, aspects: { acting: zero } });
+  });
+});
+
+describe('analysis.service with the basic version', () => {
+  /** Runs `basic` against a fake model that gives these answers in order. */
+  function useBasic(...answers: (string | Error)[]) {
+    jest.spyOn(env, 'getEnv').mockReturnValue({ ...env.getEnv(), ANALYZER: 'basic' });
+    const complete = jest.fn(async () => {
+      const next = answers.shift() ?? new Error('no more answers');
+      if (next instanceof Error) throw next;
+      return next;
+    });
+    jest.spyOn(llm, 'createLlmClient').mockReturnValue({ complete });
+    return complete;
+  }
+
+  it('stores the model answer, labeled basic', async () => {
+    const complete = useBasic(JSON.stringify(answer('Great acting')));
+    const review = await createReview('Great acting.');
+    expect(await analysisService.schedule(review._id, review.movie)).toEqual({ status: 'pending', version: 'basic' });
+    await analysisService.idle();
+    expect(await viewOf(review._id)).toMatchObject({
+      status: 'done',
+      version: 'basic',
+      aspects: { acting: { sentiment: 'positive', quote: 'Great acting' } },
+    });
+    expect(complete).toHaveBeenCalledTimes(1);
+  });
+
+  it('stores the second answer when the first is not JSON', async () => {
+    const complete = useBasic('oops', JSON.stringify(answer('Great acting')));
+    const review = await createReview('Great acting.');
+    await analysisService.schedule(review._id, review.movie);
+    await analysisService.idle();
+    expect(await viewOf(review._id)).toMatchObject({ status: 'done', version: 'basic' });
+    expect(complete).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['the model is unavailable', [new LlmUnavailableError('Ollama is unreachable')], 'unreachable'],
+    ['the model times out', [new LlmUnavailableError('timed out after 50 ms')], 'timed out'],
+    ['both answers are not JSON', ['oops', 'still oops'], 'JSON'],
+    ['both answers invent a quote', [JSON.stringify(answer('Invented')), JSON.stringify(answer('Invented'))], 'quote'],
+  ])('stores failed when %s', async (_name, answers, error) => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    useBasic(...answers);
+    const review = await createReview('Great acting.');
+    await analysisService.schedule(review._id, review.movie);
+    await analysisService.idle();
+    expect(await viewOf(review._id)).toEqual({ status: 'failed', version: 'basic' });
+    expect((await ReviewAnalysis.findById(review._id))?.error).toContain(error);
   });
 });

@@ -367,7 +367,10 @@ Requests are checked in this order: authentication (401), role (403), validation
 | `JWT_SECRET` | yes | long random string |
 | `JWT_EXPIRES_IN` | no | `1h` |
 | `PORT` | no | `3000` |
-| `ANALYZER` | no | `rules` (default): which review analysis version runs |
+| `ANALYZER` | no | `rules` (default) or `basic`: which review analysis version runs |
+| `OLLAMA_URL` | no | `http://localhost:11434`: the Ollama server used by `basic` |
+| `OLLAMA_MODEL` | no | `llama3.2:3b` |
+| `OLLAMA_TIMEOUT_MS` | no | `120000`: how long one model call may take |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | for seeding | |
 
 The app refuses to start if a required variable is missing.

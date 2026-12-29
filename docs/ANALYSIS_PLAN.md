@@ -17,10 +17,18 @@ Three versions do this behind one interface. We build, test and score each one b
 | Version | `ANALYZER` | How it works | Status |
 |---|---|---|---|
 | **A** | `rules` | Keyword lists and rules in code, no LLM. The baseline | built |
-| **B** | `basic` | One model call, basic prompt, JSON schema, no examples | next |
+| **B** | `basic` | One model call, basic prompt, JSON schema, no examples | in progress |
 | **C** | `improved` | The same call as B, plus few-shot examples | after B |
 
 B and C use the same model and settings, so any difference between them comes from the prompt.
+
+### Model calls (B and C)
+
+- **Model**: Ollama, `llama3.2:3b` by default, at temperature 0. Set with `OLLAMA_URL`, `OLLAMA_MODEL` and `OLLAMA_TIMEOUT_MS` (default 120000, since a first call on CPU loads the model).
+- **Structured output**: the result schema is converted with `z.toJSONSchema` and sent as Ollama's `format`, so the model is constrained to its shape. The answer is still checked by `checkAnalysis`.
+- **One retry**: an answer that isn't JSON, fails the schema or has a quote that isn't in the review is sent back once with the reason, and the model answers again. A second invalid answer fails the analysis.
+- **No retry when unavailable**: a refused connection, an HTTP error or a timeout fails at once. Retrying would hold up the one-at-a-time queue (ADR-0004).
+- **Prompt (B)**: instructions with the definitions below, then the rating and the review. No examples.
 
 ## Tools
 

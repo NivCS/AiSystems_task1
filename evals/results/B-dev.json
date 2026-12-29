@@ -1,0 +1,379 @@
+{
+  "version": "B",
+  "analyzer": "basic",
+  "split": "dev",
+  "metrics": {
+    "reviews": 10,
+    "aspectAccuracy": 0.58,
+    "aspectMacroF1": 0.5963541666666666,
+    "spoiler": {
+      "precision": 0.5,
+      "recall": 1,
+      "f1": 0.6666666666666666
+    },
+    "mismatch": {
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+    },
+    "validResponses": 0.7,
+    "validQuotes": 0.7,
+    "latencyMs": {
+      "mean": 29139.147030000004,
+      "p95": 38552.61190000002
+    }
+  },
+  "rows": [
+    {
+      "id": "dev-01",
+      "mistakes": [
+        "plot: expected positive, got not_mentioned"
+      ],
+      "expected": {
+        "aspects": {
+          "acting": "positive",
+          "plot": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "positive",
+            "quote": "The acting is superb"
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No plot or story details mentioned"
+        },
+        "mismatch": false
+      },
+      "latencyMs": 25631.689599999998
+    },
+    {
+      "id": "dev-02",
+      "mistakes": [
+        "failed (quote)"
+      ],
+      "expected": {
+        "aspects": {
+          "plot": "negative",
+          "cinematography": "negative"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": null,
+      "failure": "quote",
+      "error": "InvalidAnalysisError: The directing quote is missing or not in the review",
+      "latencyMs": 37307.162299999996
+    },
+    {
+      "id": "dev-03",
+      "mistakes": [
+        "directing: expected not_mentioned, got negative",
+        "mismatch: expected true, got false"
+      ],
+      "expected": {
+        "aspects": {
+          "plot": "negative"
+        },
+        "spoiler": false,
+        "mismatch": true
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "negative",
+            "quote": "badly written"
+          },
+          "directing": {
+            "sentiment": "negative",
+            "quote": "Dull, far too long"
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No plot twist or ending revealed"
+        },
+        "mismatch": false
+      },
+      "latencyMs": 38190.1901
+    },
+    {
+      "id": "dev-04",
+      "mistakes": [],
+      "expected": {
+        "aspects": {
+          "plot": "mixed",
+          "music": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "mixed",
+            "quote": "The first half of the story is gripping, but the ending falls apart."
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "positive",
+            "quote": "The soundtrack is lovely all the way through."
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "The review does not reveal any specific plot details or twists."
+        },
+        "mismatch": false
+      },
+      "latencyMs": 19793.186
+    },
+    {
+      "id": "dev-05",
+      "mistakes": [
+        "acting: expected not_mentioned, got positive",
+        "plot: expected not_mentioned, got positive"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": true,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "positive",
+            "quote": "When he confesses in the last scene, the whole cinema gasped."
+          },
+          "plot": {
+            "sentiment": "positive",
+            "quote": "I did not expect the captain to be the one who sank the ship."
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": true,
+          "reason": "The review reveals a death (the captain's confession)"
+        },
+        "mismatch": false
+      },
+      "latencyMs": 20743.808500000014
+    },
+    {
+      "id": "dev-06",
+      "mistakes": [
+        "failed (quote)"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": null,
+      "failure": "quote",
+      "error": "InvalidAnalysisError: The directing quote is missing or not in the review",
+      "latencyMs": 37952.641
+    },
+    {
+      "id": "dev-07",
+      "mistakes": [
+        "mismatch: expected false, got true"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No plot or character developments were revealed"
+        },
+        "mismatch": true
+      },
+      "latencyMs": 17665.137400000007
+    },
+    {
+      "id": "dev-08",
+      "mistakes": [
+        "failed (quote)"
+      ],
+      "expected": {
+        "aspects": {},
+        "spoiler": false,
+        "mismatch": true
+      },
+      "result": null,
+      "failure": "quote",
+      "error": "InvalidAnalysisError: The directing quote is missing or not in the review",
+      "latencyMs": 36595.538900000014
+    },
+    {
+      "id": "dev-09",
+      "mistakes": [
+        "directing: expected mixed, got negative",
+        "mismatch: expected false, got true"
+      ],
+      "expected": {
+        "aspects": {
+          "directing": "mixed",
+          "acting": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "positive",
+            "quote": "The lead actress carries the film on her shoulders."
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "negative",
+            "quote": "The director clearly has talent, yet he lets every scene run too long."
+          },
+          "cinematography": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": false,
+          "reason": "No plot twist or major revelation mentioned"
+        },
+        "mismatch": true
+      },
+      "latencyMs": 18959.504599999986
+    },
+    {
+      "id": "dev-10",
+      "mistakes": [
+        "directing: expected not_mentioned, got positive",
+        "spoiler: expected false, got true",
+        "mismatch: expected false, got true"
+      ],
+      "expected": {
+        "aspects": {
+          "cinematography": "positive"
+        },
+        "spoiler": false,
+        "mismatch": false
+      },
+      "result": {
+        "aspects": {
+          "acting": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "plot": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          },
+          "directing": {
+            "sentiment": "positive",
+            "quote": "Every shot looks like a painting."
+          },
+          "cinematography": {
+            "sentiment": "positive",
+            "quote": "Every shot looks like a painting."
+          },
+          "music": {
+            "sentiment": "not_mentioned",
+            "quote": null
+          }
+        },
+        "spoiler": {
+          "isSpoiler": true,
+          "reason": "The review mentions a twist near the end, which is a plot spoiler."
+        },
+        "mismatch": true
+      },
+      "latencyMs": 38552.61190000002
+    }
+  ]
+}
