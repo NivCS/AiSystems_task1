@@ -1,6 +1,9 @@
 import request from 'supertest';
 import * as analysis from '../../src/analysis';
+import * as llm from '../../src/analysis/llm';
+import { ASPECTS } from '../../src/analysis/result';
 import { createApp } from '../../src/app';
+import * as env from '../../src/config/env';
 import { Review, ReviewAnalysis } from '../../src/models';
 import * as analysisService from '../../src/services/analysis.service';
 import { clearTestDb, closeTestDb, connectTestDb } from '../helpers/db';
@@ -77,6 +80,24 @@ describe('review analysis', () => {
     const { res } = await postReview('Great acting.');
     expect(res.body.analysis).toBeNull();
     expect(await Review.countDocuments()).toBe(1);
+  });
+
+  it('switches to the basic version by configuration only', async () => {
+    jest.spyOn(env, 'getEnv').mockReturnValue({ ...env.getEnv(), ANALYZER: 'basic' });
+    const notMentioned = { sentiment: 'not_mentioned', quote: null };
+    const modelAnswer = {
+      aspects: {
+        ...Object.fromEntries(ASPECTS.map((a) => [a, notMentioned])),
+        music: { sentiment: 'positive', quote: 'the score soars' },
+      },
+      spoiler: { isSpoiler: false, reason: 'No plot detail is revealed.' },
+      mismatch: false,
+    };
+    jest.spyOn(llm, 'createLlmClient').mockReturnValue({ complete: async () => JSON.stringify(modelAnswer) });
+    const { res, url } = await postReview('Honestly, the score soars.');
+    expect(res.body.analysis).toEqual({ status: 'pending', version: 'basic' });
+    await analysisService.idle();
+    expect((await get(url)).analysis).toEqual({ status: 'done', version: 'basic', ...modelAnswer });
   });
 
   it('returns analysis: null for a review saved before the feature', async () => {

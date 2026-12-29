@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ANALYZER_NAMES } from '../analysis';
+import { llmEnvSchema } from './llm';
 
 const envSchema = z.object({
   MONGODB_URI: z.string().min(1),
@@ -10,6 +11,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   /** Which review analysis version runs (docs/ANALYSIS_PLAN.md). */
   ANALYZER: z.enum(ANALYZER_NAMES).default('rules'),
+  // Checked at startup too, so a bad value stops the server instead of failing every analysis.
+  ...llmEnvSchema.shape,
 });
 
 export type Env = z.infer<typeof envSchema>;

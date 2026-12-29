@@ -1,7 +1,8 @@
 /**
  * Scores one analyzer version on the labeled reviews. Doesn't use the database.
- * Usage: npm run eval -- --version=A [--split=dev|test]
+ * Usage: npm run eval -- --version=A|B [--split=dev|test]. B needs Ollama running (OLLAMA_* in .env).
  */
+import 'dotenv/config';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -11,7 +12,7 @@ import type { ReviewAnalyzer } from '../src/analysis/ReviewAnalyzer';
 import { loadDataset, type EvalItem } from './dataset';
 import { computeMetrics, type EvalRow } from './metrics';
 
-const VERSIONS: Record<string, AnalyzerName> = { A: 'rules' };
+const VERSIONS: Record<string, AnalyzerName> = { A: 'rules', B: 'basic' };
 
 async function evaluate(analyzer: ReviewAnalyzer, item: EvalItem): Promise<EvalRow & { error?: string }> {
   const { expected, text, rating } = item;
