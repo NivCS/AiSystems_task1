@@ -19,14 +19,16 @@
     "validResponses": 1,
     "validQuotes": 1,
     "latencyMs": {
-      "mean": 0.6239899999999977,
-      "p95": 3.800799999999981
-    }
+      "mean": 0.6070400000000064,
+      "p95": 4.550099999999986
+    },
+    "retriedReviews": 0
   },
   "rows": [
     {
       "id": "dev-01",
       "mistakes": [],
+      "modelCalls": 0,
       "expected": {
         "aspects": {
           "acting": "positive",
@@ -64,11 +66,12 @@
         },
         "mismatch": false
       },
-      "latencyMs": 3.800799999999981
+      "latencyMs": 4.550099999999986
     },
     {
       "id": "dev-02",
       "mistakes": [],
+      "modelCalls": 0,
       "expected": {
         "aspects": {
           "plot": "negative",
@@ -106,13 +109,14 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.4952000000000112
+      "latencyMs": 0.6018000000000256
     },
     {
       "id": "dev-03",
       "mistakes": [
         "plot: expected negative, got not_mentioned"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {
           "plot": "negative"
@@ -149,13 +153,14 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.14449999999999363
+      "latencyMs": 0.17439999999999145
     },
     {
       "id": "dev-04",
       "mistakes": [
         "plot: expected mixed, got positive"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {
           "plot": "mixed",
@@ -193,13 +198,14 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.14080000000001291
+      "latencyMs": 0.14809999999999945
     },
     {
       "id": "dev-05",
       "mistakes": [
         "spoiler: expected true, got false"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {},
         "spoiler": true,
@@ -234,13 +240,14 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.8772999999999911
+      "latencyMs": 0.09839999999996962
     },
     {
       "id": "dev-06",
       "mistakes": [
         "mismatch: expected false, got true"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {},
         "spoiler": false,
@@ -275,11 +282,12 @@
         },
         "mismatch": true
       },
-      "latencyMs": 0.16160000000002128
+      "latencyMs": 0.09220000000004802
     },
     {
       "id": "dev-07",
       "mistakes": [],
+      "modelCalls": 0,
       "expected": {
         "aspects": {},
         "spoiler": false,
@@ -314,13 +322,14 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.16689999999999827
+      "latencyMs": 0.10899999999998045
     },
     {
       "id": "dev-08",
       "mistakes": [
         "mismatch: expected true, got false"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {},
         "spoiler": false,
@@ -355,7 +364,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.08899999999999864
+      "latencyMs": 0.07030000000003156
     },
     {
       "id": "dev-09",
@@ -363,6 +372,7 @@
         "acting: expected positive, got not_mentioned",
         "directing: expected mixed, got not_mentioned"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {
           "directing": "mixed",
@@ -400,13 +410,14 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.1069999999999709
+      "latencyMs": 0.11650000000003047
     },
     {
       "id": "dev-10",
       "mistakes": [
         "cinematography: expected positive, got not_mentioned"
       ],
+      "modelCalls": 0,
       "expected": {
         "aspects": {
           "cinematography": "positive"
@@ -443,7 +454,7 @@
         },
         "mismatch": false
       },
-      "latencyMs": 0.25679999999999836
+      "latencyMs": 0.10960000000000036
     }
   ]
 }
